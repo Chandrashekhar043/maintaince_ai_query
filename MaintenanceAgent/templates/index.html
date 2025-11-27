@@ -1,0 +1,710 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Manufacturing Equipment Maintenance Query Agent</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- QR scanner library (needs internet to load) -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #020617;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56,189,248,0.16);
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --danger: #fecaca;
+      --success: #bbf7d0;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1d283a, #020617 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .app-shell {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(260px, 2fr);
+      gap: 20px;
+    }
+    @media (max-width: 840px) {
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+    }
+    .card {
+      background: linear-gradient(145deg, rgba(15,23,42,0.96), rgba(15,23,42,0.9));
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      padding: 18px 18px 16px;
+      backdrop-filter: blur(20px);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .title { display: flex; flex-direction: column; gap: 4px; }
+    .title h1 {
+      font-size: 1.2rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .title h1 span.badge {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(56,189,248,0.5);
+    }
+    .title p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-width: 420px;
+    }
+    .status-chip {
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(34,197,94,0.8);
+      color: #bbf7d0;
+      background: radial-gradient(circle at top, rgba(34,197,94,0.2), transparent 60%);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px; height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34,197,94,0.25);
+    }
+    .body {
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(148,163,184,0.26);
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.08), transparent 55%);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .input-wrapper { position: relative; flex: 1; }
+    .input-wrapper input {
+      width: 100%;
+      padding: 10px 34px 10px 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.55);
+      background: rgba(15,23,42,0.96);
+      color: var(--text);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .input-wrapper input::placeholder { color: #6b7280; }
+    .input-wrapper input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56,189,248,0.45);
+      background: #020617;
+    }
+    .input-icon-left,
+    .input-icon-right {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: #6b7280;
+      pointer-events: none;
+    }
+    .input-icon-left { left: 11px; }
+    .input-icon-right { right: 11px; }
+    button.primary {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.84rem;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      background: radial-gradient(circle at top left, #38bdf8, #0ea5e9);
+      color: #0b1220;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 16px 35px rgba(56,189,248,0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    button.primary:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 8px 18px rgba(56,189,248,0.25);
+      filter: brightness(0.97);
+    }
+    button.primary:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+    }
+    .hint-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .hint-text {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .chip,
+    .chip-ghost {
+      border-radius: 999px;
+      font-size: 0.7rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chip {
+      border: 1px solid rgba(148,163,184,0.5);
+      color: var(--muted);
+      background: rgba(15,23,42,0.9);
+      transition: background 0.15s ease, border 0.15s ease, color 0.15s ease;
+    }
+    .chip:hover {
+      background: rgba(51,65,85,0.9);
+      border-color: rgba(148,163,184,0.9);
+      color: #e5e7eb;
+    }
+    .chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .chip-ghost {
+      border: 1px dashed rgba(148,163,184,0.5);
+      color: var(--muted);
+      background: transparent;
+    }
+
+    .result {
+      margin-top: 8px;
+      padding: 10px 11px 10px;
+      border-radius: 14px;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid rgba(31,41,55,0.95);
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+      overflow: hidden;
+    }
+    .result::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(56,189,248,0.14), transparent 55%);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .result-content { position: relative; z-index: 1; }
+    .pill {
+      font-size: 0.65rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .result h3 {
+      font-size: 0.9rem;
+      margin-bottom: 3px;
+    }
+    .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .text-sm {
+      font-size: 0.8rem;
+      line-height: 1.35rem;
+    }
+    .error { color: var(--danger); font-size: 0.8rem; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+
+    .side-card {
+      background: radial-gradient(circle at top, rgba(15,23,42,0.95), #020617 80%);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .side-section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+    }
+    .kb-count {
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .badge-soft {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.5);
+      color: var(--accent);
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .stat {
+      border-radius: 12px;
+      border: 1px solid rgba(31,41,55,0.9);
+      padding: 6px 8px;
+      background: rgba(15,23,42,0.9);
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .stat-value {
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+    .history {
+      border-radius: 12px;
+      border: 1px dashed rgba(55,65,81,0.9);
+      padding: 6px 8px;
+      min-height: 70px;
+      max-height: 170px;
+      overflow-y: auto;
+      background: rgba(15,23,42,0.9);
+    }
+    .history-item {
+      font-size: 0.78rem;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(31,41,55,0.9);
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item strong { color: #e5e7eb; }
+    .legend-list {
+      margin-top: 4px;
+      padding-left: 16px;
+    }
+    .legend-list li {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .footer-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    #qr-container {
+      margin-top: 6px;
+      display: none;
+    }
+    #qr-reader {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: #020617;
+      margin-top: 4px;
+    }
+    #qr-status {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="card">
+      <header class="header">
+        <div class="title">
+          <h1>
+            🛠 Maintenance Query Agent
+            <span class="badge">Text · Voice · QR</span>
+          </h1>
+          <p>
+            Ask in simple language, speak, or scan a QR tag on the machine to retrieve
+            likely causes and step-by-step maintenance instructions.
+          </p>
+        </div>
+        <div class="status-chip">
+          <span class="status-dot"></span>
+          Local server · Ready
+        </div>
+      </header>
+
+      <section class="body">
+        <div class="input-row">
+          <div class="input-wrapper">
+            <span class="input-icon-left">🔍</span>
+            <input id="queryInput" type="text"
+                   placeholder="e.g. motor not rotating, conveyor belt slipping, machine overheating…">
+            <span class="input-icon-right">↵</span>
+          </div>
+          <button id="askBtn" class="primary">Get solution</button>
+        </div>
+
+        <div class="hint-row">
+          <div class="hint-text">
+            Tip: You can <b>type</b>, <b>speak</b>, or <b>scan</b> a machine code QR.
+          </div>
+          <div class="chips">
+            <button class="chip" data-example="motor not rotating">Motor not rotating</button>
+            <button class="chip" data-example="machine overheating">Machine overheating</button>
+            <button class="chip" data-example="conveyor belt not moving">Conveyor issue</button>
+            <button id="voiceBtn" class="chip-ghost">🎤 Voice</button>
+            <button id="qrBtn" class="chip-ghost">📷 Scan QR</button>
+            <button id="modeOnline" class="chip active">⚡ Online</button>
+            <button id="modeOffline" class="chip">💾 Offline first</button>
+          </div>
+        </div>
+
+        <div id="qr-container">
+          <div id="qr-reader"></div>
+          <div id="qr-status">Point the camera to a QR code that contains an issue text or code.</div>
+        </div>
+
+        <div id="result" class="result">
+          <div class="result-content" id="resultContent">
+            <div class="pill"><span class="dot"></span> System message</div>
+            <p class="muted">
+              Enter an issue above, press <b>Get solution</b>, speak using the <b>🎤 Voice</b> button,
+              or scan a QR tag with <b>📷 Scan QR</b>. The agent will look into its maintenance
+              knowledge base and show you probable causes and recommended actions.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side-card">
+      <div>
+        <div class="side-section-title">Knowledge base</div>
+        <div class="kb-count">
+          <span id="kbCount">35</span> problems stored (offline)
+        </div>
+        <div style="margin-top:4px;">
+          <span class="badge-soft">Runs on your local machine</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Input modes</div>
+            <div class="stat-value">Text · Voice · QR</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Mode</div>
+            <div id="modeStat" class="stat-value">Online</div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-section-title" style="margin-top:4px;">Recent queries</div>
+        <div id="history" class="history">
+          <div class="muted">Your last 5 queries will appear here.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="side-section-title" style="margin-top:4px;">How technicians use it</div>
+        <ul class="legend-list">
+          <li>Scan machine QR to auto-fill common fault or ID.</li>
+          <li>Describe symptoms like noise, overheating or no movement.</li>
+          <li>Follow the suggested step-by-step checks.</li>
+        </ul>
+        <p class="footer-note">
+          This prototype demonstrates a low-cost AI/NLP style assistant that can be
+          deployed on a factory PC or hosted online for multiple technicians.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById('queryInput');
+    const askBtn = document.getElementById('askBtn');
+    const resultContent = document.getElementById('resultContent');
+    const historyBox = document.getElementById('history');
+    const kbCount = document.getElementById('kbCount');
+    const qrBtn = document.getElementById('qrBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const qrContainer = document.getElementById('qr-container');
+    const qrStatus = document.getElementById('qr-status');
+
+    let history = [];
+    let html5QrCode = null;
+    let qrActive = false;
+    let mode = 'online';
+
+    function renderHistory() {
+      if (history.length === 0) {
+        historyBox.innerHTML = '<div class="muted">Your last 5 queries will appear here.</div>';
+        return;
+      }
+      historyBox.innerHTML = '';
+      history.slice(-5).reverse().forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = '<strong>' + item.query + '</strong><br><span>' + item.issue + '</span>';
+        div.onclick = () => {
+          queryInput.value = item.query;
+          showResult(item.response);
+        };
+        historyBox.appendChild(div);
+      });
+    }
+
+    function showResult(data) {
+      if (data.error) {
+        resultContent.innerHTML =
+          '<div class="pill"><span class="dot"></span> No match found</div>' +
+          '<p class="error">' + data.error + '</p>' +
+          (data.detail ? '<p class="muted">' + data.detail + '</p>' : '') +
+          '<p class="muted">Try rephrasing the issue, for example: "motor not rotating", "machine overheating", or "conveyor belt slipping".</p>';
+      } else {
+        const source = data.source || "Offline JSON";
+        if (source.includes('Online')) {
+          resultContent.innerHTML =
+            '<div class="pill"><span class="dot"></span> ' + source + '</div>' +
+            '<h3>' + (data.issue || "Issue") + '</h3>' +
+            '<div class="label">AI response</div>' +
+            '<pre class="text-sm">' + (data.solution || "Not specified") + '</pre>';
+        } else {
+          resultContent.innerHTML =
+            '<div class="pill"><span class="dot"></span> Match from ' + source + '</div>' +
+            '<h3>' + (data.issue || "Issue") + '</h3>' +
+            '<div class="label">Likely cause</div>' +
+            '<p class="text-sm">' + (data.cause || "Not specified") + '</p>' +
+            '<div class="label">Recommended action</div>' +
+            '<p class="text-sm">' + (data.solution || "Not specified") + '</p>';
+        }
+      }
+    }
+
+    function sendQuery() {
+      const q = queryInput.value.trim();
+      if (!q) return;
+
+      askBtn.disabled = true;
+      askBtn.textContent = 'Searching...';
+
+      fetch('/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q, mode })
+      })
+      .then(res => res.json())
+      .then(data => {
+        showResult(data);
+        if (!data.error) {
+          history.push({ query: q, issue: data.issue, response: data });
+          renderHistory();
+        }
+      })
+      .catch(() => {
+        resultContent.innerHTML =
+          '<div class="pill"><span class="dot"></span> Error</div>' +
+          '<p class="error">Could not reach the local server. Make sure the Flask app is running.</p>';
+      })
+      .finally(() => {
+        askBtn.disabled = false;
+        askBtn.textContent = 'Get solution';
+      });
+    }
+
+    askBtn.addEventListener('click', sendQuery);
+    queryInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendQuery();
+    });
+
+    document.querySelectorAll('.chip[data-example]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        queryInput.value = chip.dataset.example;
+        queryInput.focus();
+      });
+    });
+
+    const modeOnlineBtn = document.getElementById('modeOnline');
+    const modeOfflineBtn = document.getElementById('modeOffline');
+    const modeStat = document.getElementById('modeStat');
+
+    
+        
+
+    modeOnlineBtn.addEventListener('click', () => setMode('online'));
+    modeOfflineBtn.addEventListener('click', () => setMode('offline-first'));
+
+    // ----- Mode toggle -----
+    setMode('online');
+
+    // ----- Voice input using Web Speech API -----
+    voiceBtn.addEventListener('click', () => {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert("Speech recognition not supported in this browser. Try Chrome.");
+        return;
+      }
+      const recognition = new SpeechRecognition();
+      const SpeechGrammarList = window.SpeechGrammarList || window.webkitSpeechGrammarList;
+      recognition.lang = navigator.language || "en-IN";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      if (SpeechGrammarList) {
+        const grammar = '#JSGF V1.0; grammar issues; public <issue> = motor not rotating | machine overheating | conveyor belt not moving;';
+        const speechRecognitionList = new SpeechGrammarList();
+        speechRecognitionList.addFromString(grammar, 1);
+        recognition.grammars = speechRecognitionList;
+      }
+
+      voiceBtn.textContent = "🎤 Listening...";
+      recognition.start();
+
+      recognition.onresult = (e) => {
+        let transcript = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript + ' ';
+        }
+        queryInput.value = transcript.trim();
+        if (e.results[e.results.length - 1].isFinal) {
+          voiceBtn.textContent = "🎤 Voice";
+          sendQuery();
+        }
+      };
+      recognition.onerror = (err) => {
+        voiceBtn.textContent = "🎤 Voice";
+        if (err.error === 'not-allowed') {
+          alert('Microphone access denied. Click the mic icon in the address bar to allow audio.');
+        } else {
+          alert("Could not capture voice. Please try again.");
+        }
+      };
+      recognition.onend = () => {
+        voiceBtn.textContent = "🎤 Voice";
+      };
+    });
+
+    // ----- QR scanning using html5-qrcode -----
+    qrBtn.addEventListener('click', () => {
+      if (qrActive) {
+        stopQr();
+      } else {
+        startQr();
+      }
+    });
+
+    function startQr() {
+      if (!window.Html5Qrcode) {
+        alert("QR library not loaded. Check your internet connection.");
+        return;
+      }
+      qrContainer.style.display = "block";
+      qrStatus.textContent = "Opening camera... allow permission to scan QR.";
+
+      if (!html5QrCode) {
+        html5QrCode = new Html5Qrcode("qr-reader");
+      }
+
+      html5QrCode.start(
+        { facingMode: "environment" },
+        { fps: 10, qrbox: 250 },
+        (decodedText) => {
+          // When QR is detected
+          queryInput.value = decodedText;
+          qrStatus.textContent = "QR detected: " + decodedText;
+          stopQr();
+          sendQuery();
+        },
+        (errorMessage) => {
+          // ignore continuous errors
+        }
+      ).then(() => {
+        qrActive = true;
+        qrBtn.textContent = "✖ Stop QR";
+        qrStatus.textContent = "Point the camera at a QR code.";
+      }).catch(err => {
+        qrStatus.textContent = "Could not start camera: " + err;
+      });
+    }
+
+    function stopQr() {
+      if (html5QrCode && qrActive) {
+        html5QrCode.stop().then(() => {
+          qrActive = false;
+          qrBtn.textContent = "📷 Scan QR";
+          qrContainer.style.display = "none";
+        }).catch(err => {
+          console.error("Error stopping QR:", err);
+        });
+      } else {
+        qrContainer.style.display = "none";
+        qrBtn.textContent = "📷 Scan QR";
+        qrActive = false;
+      }
+    }
+
+    // Static count for now (matches JSON entries)
+    kbCount.textContent = '35';
+  </script>
+</body>
+</html>

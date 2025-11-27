@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "issue": "motor not rotating",
+    "cause": "Loose belt, blown fuse, or no power supply",
+    "solution": "Check main power, inspect fuse, verify connections, and tighten or realign the drive belt."
+  },
+  {
+    "id": 2,
+    "issue": "motor overheating",
+    "cause": "Continuous overload or blocked ventilation",
+    "solution": "Reduce mechanical load, clean cooling fins and vents, and ensure proper airflow around the motor."
+  },
+  {
+    "id": 3,
+    "issue": "motor running but low speed",
+    "cause": "Low voltage or mechanical drag",
+    "solution": "Measure supply voltage, check for jammed bearings, and lubricate moving parts as per manual."
+  },
+  {
+    "id": 4,
+    "issue": "machine vibrating excessively",
+    "cause": "Imbalanced rotating parts or loose mounting bolts",
+    "solution": "Tighten mounting bolts, realign coupling, and balance rotating elements like pulleys or fans."
+  },
+  {
+    "id": 5,
+    "issue": "unusual noise from motor",
+    "cause": "Worn bearings or misalignment",
+    "solution": "Inspect bearings for wear, replace if noisy, and realign shaft and coupling."
+  },
+  {
+    "id": 6,
+    "issue": "conveyor belt not moving",
+    "cause": "Drive roller slip or belt misalignment",
+    "solution": "Check tension of the conveyor belt, clean rollers, and adjust alignment using tracking guides."
+  },
+  {
+    "id": 7,
+    "issue": "conveyor belt slipping under load",
+    "cause": "Insufficient tension or oily surface",
+    "solution": "Increase belt tension gradually and clean belt and pulleys to remove oil or dust."
+  },
+  {
+    "id": 8,
+    "issue": "hydraulic system low pressure",
+    "cause": "Fluid leak or clogged filter",
+    "solution": "Inspect hoses and fittings for leaks, top up fluid, and clean or replace the hydraulic filter."
+  },
+  {
+    "id": 9,
+    "issue": "hydraulic cylinder not extending",
+    "cause": "Air in system or faulty valve",
+    "solution": "Bleed air from hydraulic lines and check directional control valve for sticking or blockage."
+  },
+  {
+    "id": 10,
+    "issue": "pneumatic actuator slow movement",
+    "cause": "Insufficient air pressure or line blockage",
+    "solution": "Check compressor output, inspect air lines for kinks, and clean filters and regulators."
+  },
+  {
+    "id": 11,
+    "issue": "air compressor not starting",
+    "cause": "Overload trip or low oil level",
+    "solution": "Reset overload relay, check oil level, and verify that supply voltage and wiring are correct."
+  },
+  {
+    "id": 12,
+    "issue": "air compressor running continuously",
+    "cause": "Leak in air network or faulty pressure switch",
+    "solution": "Check for hissing sounds along pipes, repair leaks, and inspect or replace the pressure switch."
+  },
+  {
+    "id": 13,
+    "issue": "sensor not detecting object",
+    "cause": "Misalignment, dirt, or damaged cable",
+    "solution": "Clean sensor face, realign sensor with target, and check cable continuity."
+  },
+  {
+    "id": 14,
+    "issue": "proximity sensor false triggering",
+    "cause": "Electrical noise or metal fragments near sensor",
+    "solution": "Remove stray metal, route sensor cables away from power lines, and verify proper grounding."
+  },
+  {
+    "id": 15,
+    "issue": "PLC output not activating device",
+    "cause": "Blown output module or wiring fault",
+    "solution": "Check PLC output status on program, test wiring to device, and replace output module if faulty."
+  },
+  {
+    "id": 16,
+    "issue": "PLC not going into run mode",
+    "cause": "Program error or power supply issue",
+    "solution": "Check PLC diagnostics, correct program errors, and verify input supply to the PLC power module."
+  },
+  {
+    "id": 17,
+    "issue": "HMI screen not responding",
+    "cause": "Touch panel fault or communication loss",
+    "solution": "Reboot HMI, check communication cable with PLC, and recalibrate or replace touch panel if needed."
+  },
+  {
+    "id": 18,
+    "issue": "frequent fuse blowing",
+    "cause": "Short circuit or oversized load",
+    "solution": "Inspect cables for damage, measure load current, remove overload, and use correct fuse rating."
+  },
+  {
+    "id": 19,
+    "issue": "breaker tripping frequently",
+    "cause": "Overcurrent, short circuit, or motor stall",
+    "solution": "Check motor current with clamp meter, inspect for mechanical jam, and ensure breaker size matches load."
+  },
+  {
+    "id": 20,
+    "issue": "gearbox overheating",
+    "cause": "Low lubrication or overload",
+    "solution": "Check oil level and grade, refill or replace oil, and reduce load to rated capacity."
+  },
+  {
+    "id": 21,
+    "issue": "oil leakage from gearbox",
+    "cause": "Damaged seals or overfilled oil",
+    "solution": "Inspect and replace oil seals, clean breather, and fill oil only up to recommended level."
+  },
+  {
+    "id": 22,
+    "issue": "pump not delivering fluid",
+    "cause": "Air lock, blocked suction, or reverse rotation",
+    "solution": "Prime the pump, clean suction strainer, check rotation direction, and correct piping if needed."
+  },
+  {
+    "id": 23,
+    "issue": "pump noisy during operation",
+    "cause": "Cavitation or worn bearings",
+    "solution": "Ensure adequate suction head, remove line restrictions, and inspect bearings for wear."
+  },
+  {
+    "id": 24,
+    "issue": "temperature higher than setpoint",
+    "cause": "Faulty cooling fan or blocked radiator",
+    "solution": "Clean cooling fins or radiator, check fan operation, and replace fan if not running."
+  },
+  {
+    "id": 25,
+    "issue": "packing machine not sealing properly",
+    "cause": "Insufficient heater temperature or dirty sealing jaws",
+    "solution": "Increase temperature gradually as per material spec and clean sealing jaws from film deposits."
+  },
+  {
+    "id": 26,
+    "issue": "label printer skipping labels",
+    "cause": "Sensor misalignment or wrong gap setting",
+    "solution": "Clean label sensor, adjust sensitivity or gap sensor position, and reload labels correctly."
+  },
+  {
+    "id": 27,
+    "issue": "textile loom frequent thread breakage",
+    "cause": "Incorrect tension or damaged guides",
+    "solution": "Adjust warp and weft tension, inspect thread guides, and replace worn out components."
+  },
+  {
+    "id": 28,
+    "issue": "textile machine fabric defects",
+    "cause": "Roller misalignment or uneven tension",
+    "solution": "Realign rollers, check drive synchronization, and balance fabric tension across width."
+  },
+  {
+    "id": 29,
+    "issue": "CNC machine alarm on axis overtravel",
+    "cause": "Axis moved beyond limit switch",
+    "solution": "Reset alarm, move axis slowly in opposite direction using manual mode, and verify soft limits."
+  },
+  {
+    "id": 30,
+    "issue": "CNC tool wear affecting finish",
+    "cause": "Tool life exceeded or wrong cutting data",
+    "solution": "Replace cutting tool, set correct speed and feed, and verify coolant flow to cutting zone."
+  },
+  {
+    "id": 31,
+    "issue": "lathe machine poor surface finish",
+    "cause": "Loose tool post or wrong speed",
+    "solution": "Tighten tool post firmly, use sharp tool insert, and select proper spindle speed for material."
+  },
+  {
+    "id": 32,
+    "issue": "machine not starting after emergency stop",
+    "cause": "E-stop circuit not reset or safety relay latched",
+    "solution": "Release emergency stop button fully, reset safety relay, and confirm all guards and interlocks are closed."
+  },
+  {
+    "id": 33,
+    "issue": "conveyor sensors not synchronized with motor",
+    "cause": "Incorrect timing or delay settings in PLC",
+    "solution": "Adjust PLC timer values, check sensor mounting distance, and test sequence in manual mode."
+  },
+  {
+    "id": 34,
+    "issue": "frequent belt misalignment on conveyor",
+    "cause": "Uneven loading or skewed rollers",
+    "solution": "Center the load on the belt, adjust idler rollers, and ensure frame is square and level."
+  },
+  {
+    "id": 35,
+    "issue": "poor lubrication on moving parts",
+    "cause": "Blocked lubrication lines or empty reservoir",
+    "solution": "Clean or replace lubrication lines, refill reservoir with recommended lubricant, and verify pump operation."
+  }
+]
